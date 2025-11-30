@@ -1,0 +1,25 @@
+Nombre del contenedor
+postgres_local
+
+Imagen utilizada
+postgres:16
+
+Puerto
+Host:     5432
+Contenedor: 5432
+
+Volumen
+postgres_data:/var/lib/postgresql/data
+
+ 2. CREDENCIALES DE ACCESO A LA BASE DE DATOS
+Usuario
+admin
+
+Contraseña
+admin123
+
+Base de datos inicial
+mi_db
+
+Comando para entrar al contenedor
+docker exec -it postgres_local psql -U admin -d mi_db

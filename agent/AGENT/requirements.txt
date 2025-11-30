@@ -1,0 +1,18 @@
+# LYO Agent System Dependencies
+# ==============================
+
+# Google ADK (Agent Development Kit)
+google-adk>=0.1.0
+google-generativeai>=0.5.0
+
+# Database
+psycopg2-binary>=2.9.9
+
+# Environment
+python-dotenv>=1.0.0
+
+# Async utilities
+aiohttp>=3.9.0
+
+# Type hints
+typing-extensions>=4.9.0

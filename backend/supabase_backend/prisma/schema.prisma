@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Status {
+  PENDING
+  SUCCESS
+  ERROR
+  CANCELLED
+}
+
+model Agent {
+  id                String        @id @default(uuid())
+  message_id        String?
+  user_id           String
+  tool_name         String
+  tool_args         Json          @default("{}")
+  status            Status        @default(PENDING)
+  result            Json?
+  error_message     String?
+  confirmed_at      DateTime?
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  deleted_at        DateTime?
+  completed_at      DateTime?
+  message           Message? @relation(fields: [message_id], references: [id])
+  user              User     @relation(fields: [user_id], references: [id])
+  @@index([user_id, created_at(desc)], name: "idx_agent_actions_user")
+}
+
+model Conversation {
+  id                String        @id @default(uuid())
+  title             String        @default("Nueva conversación")
+  user_id           String
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  deleted_at        DateTime?
+  user              User          @relation(fields: [user_id], references: [id])
+  messages          Message[]
+  @@index([user_id, updated_at(desc)], name: "idx_conversations_user")
+}
+
+model Message {
+  id                String        @id @default(uuid())
+  conversation_id   String
+  content           String
+  audio_input_url   String?
+  audio_output_url  String?
+  metadata          Json          @default("{}")
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  deleted_at        DateTime?
+  conversation      Conversation  @relation(fields: [conversation_id], references: [id])
+  agents            Agent[]
+  @@index([conversation_id, created_at], name: "idx_messages_conversation")
+}
+
+model User {
+  id                String        @id
+  email             String        @unique
+  name              String
+  avatar_url        String?
+  provider          String
+  metadata          Json?
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  deleted_at        DateTime?
+  conversations     Conversation[]
+  agents            Agent[]
+}
